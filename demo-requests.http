@@ -1,0 +1,80 @@
+###
+POST http://localhost:8080/user/login/username
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin2"
+}
+
+> {%
+    client.global.set("auth_token", response.body.data.token);
+%}
+
+<> 2026-02-02T025110.200.json
+<> 2026-02-02T023242.200.json
+<> 2026-02-02T021205.200.json
+<> 2026-02-02T020654.200.json
+<> 2026-02-02T020601.200.json
+<> 2026-02-02T020251.200.json
+<> 2026-02-02T020026.200.json
+<> 2026-02-02T015655.200.json
+<> 2026-02-02T013925.200.json
+<> 2026-02-02T013758.200.json
+<> 2026-02-02T013633.200.json
+<> 2026-02-01T234111.200.json
+<> 2026-02-01T233809.200.json
+<> 2026-02-01T233755.200.json
+
+###
+POST http://localhost:8080/user/login/sms
+Content-Type: application/json
+
+{
+  "phone": "1234567890",
+  "captcha": "aaaaa"
+}
+
+> {%
+    client.global.set("auth_token", response.body.data.token);
+%}
+
+<> 2026-02-02T025459.200.json
+<> 2026-02-02T025427.200.json
+<> 2026-02-01T235354.200.json
+<> 2026-02-01T235349.200.json
+<> 2026-02-01T235344.200.json
+
+###
+GET http://localhost:8080/open-api/business-1
+Authorization: Bearer {{auth_token}}
+
+<> 2026-02-02T025502.200.json
+<> 2026-02-02T025438.200.json
+<> 2026-02-02T025418.200.json
+<> 2026-02-02T025112.200.json
+<> 2026-02-02T025106.200.json
+<> 2026-02-02T024236.200.json
+<> 2026-02-02T024019.200.json
+<> 2026-02-02T023534.200.json
+<> 2026-02-02T023429.200.json
+<> 2026-02-02T023254.200.json
+<> 2026-02-02T021429.200.json
+<> 2026-02-02T021404.200.json
+<> 2026-02-02T021329.200.json
+<> 2026-02-02T020710.200.json
+<> 2026-02-02T015752.200.json
+<> 2026-02-02T015740.200.json
+<> 2026-02-02T015716.200.json
+
+###
+GET http://localhost:8080/open-api/business-2
+x-app-id: aaaaa
+
+<> 2026-02-02T025214.200.json
+
+###
+GET http://localhost:8080/open-api/business-3
+
+<> 2026-02-02T025314.200.json
+<> 2026-02-02T025227.200.json
