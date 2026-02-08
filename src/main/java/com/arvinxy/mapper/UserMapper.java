@@ -1,11 +1,9 @@
 package com.arvinxy.mapper;
 
 import com.arvinxy.domain.dao.User;
-import com.arvinxy.handler.login.UserLoginInfo;
+import com.arvinxy.security.domain.UserLoginInfo;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
-import org.mapstruct.Mappings;
 
 /**
  * @author arvin
@@ -14,11 +12,6 @@ import org.mapstruct.Mappings;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UserMapper {
 
-
-	@Mappings({
-			@Mapping(target = "expiredTime", ignore = true),
-			@Mapping(target = "nickName", source = "username")
-	})
 	UserLoginInfo user2userLoginInfo(User user);
 
 }

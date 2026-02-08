@@ -1,21 +1,19 @@
 package com.arvinxy.config;
 
-import com.arvinxy.handler.login.LoginFailHandler;
-import com.arvinxy.handler.login.LoginSuccessHandler;
-import com.arvinxy.handler.login.oauth2.gitee.GiteeAuthenticationFilter;
-import com.arvinxy.handler.login.oauth2.gitee.GiteeAuthenticationProvider;
-import com.arvinxy.handler.login.sms.SmsAuthenticationFilter;
-import com.arvinxy.handler.login.sms.SmsAuthenticationProvider;
-import com.arvinxy.handler.login.username.UsernameAuthenticationFilter;
-import com.arvinxy.handler.login.username.UsernameAuthenticationProvider;
-import com.arvinxy.handler.resource.jwt.JwtAuthenticationFilter;
-import com.arvinxy.handler.resource.openapi.OpenApiAuthenticationFilter;
-import com.arvinxy.service.JwtService;
+import com.arvinxy.properties.SecurityProperties;
+import com.arvinxy.security.handler.login.LoginFailHandler;
+import com.arvinxy.security.handler.login.LoginSuccessHandler;
+import com.arvinxy.security.handler.login.oauth2.gitee.GiteeAuthenticationFilter;
+import com.arvinxy.security.handler.login.oauth2.gitee.GiteeAuthenticationProvider;
+import com.arvinxy.security.handler.login.sms.SmsAuthenticationFilter;
+import com.arvinxy.security.handler.login.sms.SmsAuthenticationProvider;
+import com.arvinxy.security.handler.login.username.UsernameAuthenticationFilter;
+import com.arvinxy.security.handler.login.username.UsernameAuthenticationProvider;
+import com.arvinxy.security.handler.resource.jwt.JwtAuthenticationFilter;
+import com.arvinxy.utils.JwtUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -23,9 +21,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
-import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
-
-import java.util.List;
 
 /**
  * @author arvin
@@ -34,9 +29,6 @@ import java.util.List;
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
-	
-	private final LoginSuccessHandler loginSuccessHandler;
-	private final LoginFailHandler loginFailHandler;
 
 	private void commonHttpSetting(HttpSecurity http) throws Exception {
 		http.formLogin(AbstractHttpConfigurer::disable)
@@ -55,6 +47,8 @@ public class SecurityConfig {
 
 	@Bean
 	public SecurityFilterChain loginFilterChain(HttpSecurity http,
+	                                            LoginSuccessHandler loginSuccessHandler,
+	                                            LoginFailHandler loginFailHandler,
 	                                            UsernameAuthenticationProvider usernameAuthenticationProvider,
 	                                            SmsAuthenticationProvider smsAuthenticationProvider,
 	                                            GiteeAuthenticationProvider giteeAuthenticationProvider) throws Exception {
@@ -69,27 +63,24 @@ public class SecurityConfig {
 
 		// 添加一个【用户名、密码】登录方式
 		final UsernameAuthenticationFilter usernameAuthenticationFilter = new UsernameAuthenticationFilter(
-				PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, usernameLoginPath),
-				new ProviderManager(List.of(usernameAuthenticationProvider)),
+				usernameLoginPath,
+				usernameAuthenticationProvider,
 				loginSuccessHandler,
 				loginFailHandler);
-		// final UsernameAuthenticationFilter usernameAuthenticationFilter = new UsernameAuthenticationFilter(
-		// 		PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, usernameLoginPath),
-		// 		new ProviderManager(List.of(usernameAuthenticationProvider)));
 		http.addFilterBefore(usernameAuthenticationFilter, LogoutFilter.class);
 
 		// 添加一个【短信】登录方式
 		final SmsAuthenticationFilter smsAuthenticationFilter = new SmsAuthenticationFilter(
-				PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, smsLoginPath),
-				new ProviderManager(List.of(smsAuthenticationProvider)),
+				smsLoginPath,
+				smsAuthenticationProvider,
 				loginSuccessHandler,
 				loginFailHandler);
 		http.addFilterBefore(smsAuthenticationFilter, LogoutFilter.class);
 
 		// 添加一个【Gitee】登录方式
 		final GiteeAuthenticationFilter giteeAuthenticationFilter = new GiteeAuthenticationFilter(
-				PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/user/login/gitee"),
-				new ProviderManager(List.of(giteeAuthenticationProvider)),
+				"/user/login/gitee",
+				giteeAuthenticationProvider,
 				loginSuccessHandler,
 				loginFailHandler);
 		http.addFilterBefore(giteeAuthenticationFilter, LogoutFilter.class);
@@ -98,31 +89,16 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public SecurityFilterChain business1ApiFilterChain(HttpSecurity http, JwtService jwtService) throws Exception {
+	public SecurityFilterChain defaultFilterChain(HttpSecurity http, JwtUtils jwtUtils, SecurityProperties securityProperties) throws Exception {
 		commonHttpSetting(http);
 
-		return http.securityMatcher("/open-api/business-1")
-				.authorizeHttpRequests(request -> request.anyRequest().authenticated())
-				.addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
-				.build();
-	}
-
-	@Bean
-	public SecurityFilterChain business2ApiFilterChain(HttpSecurity http) throws Exception {
-		commonHttpSetting(http);
-
-		return http.securityMatcher("/open-api/business-2")
-				.authorizeHttpRequests(request -> request.anyRequest().authenticated())
-				.addFilterBefore(new OpenApiAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)
-				.build();
-	}
-
-	@Bean
-	public SecurityFilterChain business3ApiFilterChain(HttpSecurity http) throws Exception {
-		commonHttpSetting(http);
-
-		return http.securityMatcher("/open-api/business-3")
-				.authorizeHttpRequests(request -> request.anyRequest().permitAll())
+		return http.securityMatcher("/**")
+				.authorizeHttpRequests(request -> request
+						.requestMatchers(securityProperties.getPermitAllUris().toArray(String[]::new))
+						.permitAll()
+						.anyRequest()
+						.authenticated())
+				.addFilterBefore(new JwtAuthenticationFilter(jwtUtils), UsernamePasswordAuthenticationFilter.class)
 				.build();
 	}
 }

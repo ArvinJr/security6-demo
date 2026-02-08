@@ -1,8 +1,8 @@
 package com.arvinxy.controller;
 
 import com.arvinxy.domain.Result;
-import com.arvinxy.handler.login.UserLoginInfo;
-import com.arvinxy.handler.resource.openapi.OpenApiLoginInfo;
+import com.arvinxy.security.domain.OpenApiLoginInfo;
+import com.arvinxy.security.domain.UserLoginInfo;
 import com.google.gson.Gson;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;

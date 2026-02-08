@@ -1,6 +1,6 @@
 package com.arvinxy.domain.resp;
 
-import com.arvinxy.enums.ResultCode;
+import com.arvinxy.enums.RespCode;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -30,12 +30,12 @@ public class DataResp<T> extends Resp {
 		this.data = data;
 	}
 
-	public static <T> DataResp<T> fromResultCode(ResultCode resultCode, T data) {
-		return new DataResp<>(resultCode.getCode(), resultCode.getMessage(), data);
+	public static <T> DataResp<T> fromResultCode(RespCode respCode, T data) {
+		return new DataResp<>(respCode.getCode(), respCode.getMessage(), data);
 	}
 
 	public static <T> DataResp<T> ok(T data) {
-		return DataResp.fromResultCode(ResultCode.OK, data);
+		return DataResp.fromResultCode(RespCode.OK, data);
 	}
 
 }

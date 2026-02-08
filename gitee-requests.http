@@ -1,9 +1,9 @@
 ### 获取token
 POST https://gitee.com/oauth/token
     ?grant_type=authorization_code
-    &code=bdf30a3320406cf88cf9a26e2b41f1c1892622d99b417c2c0bf7a3c646f95b54
+    &code=d065673376fa5a0b31b501c56dfb338ab027f70eb44d4e27b95e2c3c14ac2d69
     &client_id=a4472bfa4eeb1ab4db64060d3b0b8f1a953c7dc4d27e6d1815c19aba9fea39ed
-    &redirect_uri=http://localhost:8080/index.html
+    &redirect_uri=http://localhost:8080/callback
     &client_secret=3335ead0dc21005f6165c27b01da623a038279b6a6e217b8d27cd586ea1a7356
 
 > {%
@@ -12,3 +12,11 @@ POST https://gitee.com/oauth/token
 
 ###
 GET https://gitee.com/api/v5/user?access_token={{token}}
+
+###
+POST http://localhost:8080/user/login/gitee
+Content-Type: application/json
+
+{
+  "code": "3518798c9d4fdc1679fc7dcf31d7be58e40371e65f8dc2331a8932565ed63059"
+}
