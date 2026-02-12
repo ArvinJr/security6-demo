@@ -1,6 +1,5 @@
 package com.arvinxy.utils;
 
-import com.arvinxy.commons.BaseException;
 import com.arvinxy.properties.SecurityProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
@@ -142,31 +141,23 @@ public class JwtUtils implements InitializingBean {
 		this.jwtParser = getJwtParser();
 	}
 
-	private PrivateKey getPrivateKey() {
-		try {
-			final String privateKey = securityProperties.getJwt().getPrivateKey();
-			final PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(Decoders.BASE64.decode(privateKey));
+	private PrivateKey getPrivateKey() throws NoSuchAlgorithmException, InvalidKeySpecException {
+		final String privateKey = securityProperties.getJwt().getPrivateKey();
+		final PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(Decoders.BASE64.decode(privateKey));
 
-			return KeyFactory.getInstance("RSA")
-					.generatePrivate(keySpec);
-		} catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
-			throw new BaseException("获取 JWT 私钥失败", e);
-		}
+		return KeyFactory.getInstance("RSA")
+				.generatePrivate(keySpec);
 	}
 
-	private JwtParser getJwtParser() {
-		try {
-			final String publicKey = securityProperties.getJwt().getPublicKey();
-			final X509EncodedKeySpec keySpec = new X509EncodedKeySpec(Decoders.BASE64.decode(publicKey));
+	private JwtParser getJwtParser() throws NoSuchAlgorithmException, InvalidKeySpecException {
+		final String publicKey = securityProperties.getJwt().getPublicKey();
+		final X509EncodedKeySpec keySpec = new X509EncodedKeySpec(Decoders.BASE64.decode(publicKey));
 
-			final PublicKey pk = KeyFactory.getInstance("RSA")
-					.generatePublic(keySpec);
+		final PublicKey pk = KeyFactory.getInstance("RSA")
+				.generatePublic(keySpec);
 
-			return Jwts.parser()
-					.verifyWith(pk)
-					.build();
-		} catch (InvalidKeySpecException | NoSuchAlgorithmException e) {
-			throw new BaseException("获取 JWT 公钥失败", e);
-		}
+		return Jwts.parser()
+				.verifyWith(pk)
+				.build();
 	}
 }

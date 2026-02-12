@@ -1,6 +1,7 @@
 package com.arvinxy.controller;
 
-import com.arvinxy.domain.Result;
+import com.arvinxy.domain.resp.DataResp;
+import com.arvinxy.domain.resp.Resp;
 import com.arvinxy.security.domain.OpenApiLoginInfo;
 import com.arvinxy.security.domain.UserLoginInfo;
 import com.google.gson.Gson;
@@ -19,32 +20,32 @@ import org.springframework.web.bind.annotation.RestController;
 public class TestDemoController {
 
 	@GetMapping("/business-1")
-	public Result<UserLoginInfo> getA() {
+	public Resp getA() {
 		final UserLoginInfo userLoginInfo = (UserLoginInfo) SecurityContextHolder.getContext()
 				.getAuthentication()
 				.getPrincipal();
 
 		System.out.println("自家用户登录信息：" + new Gson().toJson(userLoginInfo));
-		return Result.data("测试接口1", userLoginInfo);
+		return DataResp.ok(userLoginInfo);
 	}
 
 	@GetMapping("/business-2")
-	public Result<OpenApiLoginInfo> getB() {
+	public Resp getB() {
 		final OpenApiLoginInfo userLoginInfo = (OpenApiLoginInfo) SecurityContextHolder.getContext()
 				.getAuthentication()
 				.getPrincipal();
 
 		System.out.println("三方API登录信息：" + new Gson().toJson(userLoginInfo));
-		return Result.data("测试接口2", userLoginInfo);
+		return DataResp.ok(userLoginInfo);
 	}
 
 	@GetMapping("/business-3")
-	public Result<Authentication> getC() {
+	public Resp getC() {
 		final Authentication authentication = SecurityContextHolder.getContext()
 				.getAuthentication();
 
 		System.out.println("登录信息：" + new Gson().toJson(authentication));
-		return Result.data("测试接口3", authentication);
+		return DataResp.ok(authentication);
 	}
 
 }

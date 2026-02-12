@@ -1,15 +1,21 @@
 package com.arvinxy.security.handler.login.oauth2.gitee;
 
-import com.arvinxy.commons.BaseException;
 import com.arvinxy.properties.SecurityProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.*;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.core5.http.HttpException;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.net.URIBuilder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /**
@@ -22,55 +28,42 @@ public class GiteeApiClient {
 
 	private final SecurityProperties securityProperties;
 	private final ObjectMapper objectMapper;
+	private final CloseableHttpClient httpClient;
 
-	private final RestTemplate restTemplate = new RestTemplate();
+	public String getTokenByCode(String code) throws URISyntaxException, IOException, HttpException {
+		final URI uri = new URIBuilder("https://gitee.com/oauth/token")
+				.addParameter("grant_type", "authorization_code")
+				.addParameter("code", code)
+				.addParameter("client_id", securityProperties.getNamedOauth("GITEE").getClientId())
+				.addParameter("redirect_uri", securityProperties.getNamedOauth("GITEE").getRedirectUri())
+				.addParameter("client_secret", securityProperties.getNamedOauth("GITEE").getClientSecret())
+				.build();
+		final HttpPost httpPost = new HttpPost(uri);
 
-	public String getTokenByCode(String code) throws JsonProcessingException {
-		final String url = "https://gitee.com/oauth/token?grant_type=authorization_code"
-				+ "&code=" + code
-				+ "&client_id=" + securityProperties.getNamedOauth("GITEE").getClientId()
-				+ "&redirect_uri=" + securityProperties.getNamedOauth("GITEE").getRedirectUri()
-				+ "&client_secret=" + securityProperties.getNamedOauth("GITEE").getClientSecret();
-		final String responseJson = sendPostRequest(url, null);
+		final String responseJson = httpClient.execute(httpPost, resp -> EntityUtils.toString(resp.getEntity(), StandardCharsets.UTF_8));
 		final Map<String, ?> responseMap = objectMapper.readValue(responseJson, new TypeReference<>() {
 		});
-
 		final Object accessToken = responseMap.get("access_token");
 		if (accessToken == null) {
-			throw new BaseException("获取Gitee Token失败!");
+			throw new HttpException("获取Gitee Token失败!");
 		}
 		return accessToken.toString();
 	}
 
-	public Map<String, String> getUserInfo(String accessToken) throws JsonProcessingException {
-		final String responseJson = sendGetRequest("https://gitee.com/api/v5/user?access_token=" + accessToken);
+	public Map<String, String> getUserInfo(String accessToken) throws IOException, URISyntaxException, HttpException {
+		final URI uri = new URIBuilder("https://gitee.com/api/v5/user")
+				.addParameter("access_token", accessToken)
+				.build();
+		final HttpGet httpGet = new HttpGet(uri);
+
+		final String responseJson = httpClient.execute(httpGet, resp -> EntityUtils.toString(resp.getEntity(), StandardCharsets.UTF_8));
 		final Map<String, ?> responseMap = objectMapper.readValue(responseJson, new TypeReference<>() {
 		});
-
 		final Object openId = responseMap.get("id");
 		if (openId == null) {
-			throw new BaseException("获取Gitee用户信息失败!");
+			throw new HttpException("获取Gitee用户信息失败!");
 		}
-
 		return Map.of("openId", openId.toString(),
 				"nickname", responseMap.get("login").toString());
-	}
-
-	private String sendPostRequest(String url, Map<String, ?> body) {
-		final HttpHeaders headers = new HttpHeaders();
-		headers.setContentType(MediaType.APPLICATION_JSON);
-		final HttpEntity<Map<String, ?>> requestEntity = new HttpEntity<>(body, headers);
-
-		final ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, requestEntity, String.class);
-		return response.getBody();
-	}
-
-	private String sendGetRequest(String url) {
-		final HttpHeaders headers = new HttpHeaders();
-		headers.setContentType(MediaType.APPLICATION_JSON);
-		final HttpEntity<?> requestEntity = new HttpEntity<>(headers);
-
-		final ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, requestEntity, String.class);
-		return response.getBody();
 	}
 }

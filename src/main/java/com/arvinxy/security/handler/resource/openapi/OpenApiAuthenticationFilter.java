@@ -1,19 +1,22 @@
 package com.arvinxy.security.handler.resource.openapi;
 
-import com.arvinxy.commons.BaseException;
+import com.arvinxy.enums.RespCode;
 import com.arvinxy.security.domain.OpenApiLoginInfo;
+import com.google.gson.Gson;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 
 /**
  * 第三方系统认证
@@ -32,7 +35,13 @@ public class OpenApiAuthenticationFilter extends OncePerRequestFilter {
 		// 提取请求数据
 		String appId = request.getHeader("x-app-id");
 		if (!StringUtils.hasLength(appId)) {
-			throw new BaseException("x-app-id is missing", "miss.appId", HttpStatus.BAD_REQUEST);
+			response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+			response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+
+			final PrintWriter writer = response.getWriter();
+			writer.print(new Gson().toJson(RespCode.BAD_REQUEST.toResp()));
+			writer.flush();
+			writer.close();
 		}
 
 		// TODO 认证 appid 信息

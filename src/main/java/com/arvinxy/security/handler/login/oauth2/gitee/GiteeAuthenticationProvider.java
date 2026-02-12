@@ -1,6 +1,5 @@
 package com.arvinxy.security.handler.login.oauth2.gitee;
 
-import com.arvinxy.commons.BaseException;
 import com.arvinxy.domain.dao.User;
 import com.arvinxy.mapper.UserMapper;
 import com.arvinxy.service.UserService;
@@ -57,8 +56,6 @@ public class GiteeAuthenticationProvider implements AuthenticationProvider {
 			successAuth.setDetails(userInfo.get("nickname"));
 
 			return successAuth;
-		} catch (BaseException e) {
-			throw new BadCredentialsException(e.getMessage());
 		} catch (Exception e) {
 			throw new BadCredentialsException("Gitee Authentication Failed", e);
 		}

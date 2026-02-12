@@ -14,6 +14,8 @@ import com.arvinxy.utils.JwtUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -46,6 +48,7 @@ public class SecurityConfig {
 	}
 
 	@Bean
+	@Order(Ordered.HIGHEST_PRECEDENCE)
 	public SecurityFilterChain loginFilterChain(HttpSecurity http,
 	                                            LoginSuccessHandler loginSuccessHandler,
 	                                            LoginFailHandler loginFailHandler,
@@ -89,14 +92,22 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public SecurityFilterChain defaultFilterChain(HttpSecurity http, JwtUtils jwtUtils, SecurityProperties securityProperties) throws Exception {
+	@Order(1)
+	public SecurityFilterChain staticResourcesFilterChain(HttpSecurity http, SecurityProperties securityProperties) throws Exception {
+		commonHttpSetting(http);
+
+		return http.securityMatcher(securityProperties.getPermitAllUris().toArray(String[]::new))
+				.authorizeHttpRequests(request -> request.anyRequest().permitAll())
+				.build();
+	}
+
+	@Bean
+	@Order(Ordered.LOWEST_PRECEDENCE)
+	public SecurityFilterChain defaultFilterChain(HttpSecurity http, JwtUtils jwtUtils) throws Exception {
 		commonHttpSetting(http);
 
 		return http.securityMatcher("/**")
-				.authorizeHttpRequests(request -> request
-						.requestMatchers(securityProperties.getPermitAllUris().toArray(String[]::new))
-						.permitAll()
-						.anyRequest()
+				.authorizeHttpRequests(request -> request.anyRequest()
 						.authenticated())
 				.addFilterBefore(new JwtAuthenticationFilter(jwtUtils), UsernamePasswordAuthenticationFilter.class)
 				.build();

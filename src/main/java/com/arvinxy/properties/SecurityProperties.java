@@ -33,16 +33,23 @@ public class SecurityProperties {
 	/**
 	 * 不需要认证的uri
 	 */
-	private final List<String> permitAllUris = new ArrayList<>();
+	private List<String> permitAllUris = new ArrayList<>();
 
 	private Jwt jwt = new Jwt();
 	// private final Map<String, Jwt> jwt = new HashMap<>();
 
-	private final Map<String, Oauth> oauth = new HashMap<>();
+	private Map<String, Oauth> oauth = new HashMap<>();
 
 	@Data
 	public static class Jwt {
+		/**
+		 * 私钥
+		 */
 		private String privateKey;
+
+		/**
+		 * 公钥
+		 */
 		private String publicKey;
 	}
 

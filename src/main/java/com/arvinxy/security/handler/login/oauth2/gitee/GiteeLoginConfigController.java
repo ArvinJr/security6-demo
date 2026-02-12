@@ -1,6 +1,7 @@
 package com.arvinxy.security.handler.login.oauth2.gitee;
 
-import com.arvinxy.domain.Result;
+import com.arvinxy.domain.resp.DataResp;
+import com.arvinxy.domain.resp.Resp;
 import com.arvinxy.properties.SecurityProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,10 +22,10 @@ public class GiteeLoginConfigController {
 	private final SecurityProperties securityProperties;
 
 	@GetMapping("/config")
-	public Result<Map<String, String>> getA() {
+	public Resp getA() {
 		final Map<String, String> config = Map.of("clientId", securityProperties.getNamedOauth("GITEE").getClientId(),
 				"redirectUri", securityProperties.getNamedOauth("GITEE").getRedirectUri());
-		return Result.data("SUCCESS", config);
+		return DataResp.ok(config);
 	}
 
 }

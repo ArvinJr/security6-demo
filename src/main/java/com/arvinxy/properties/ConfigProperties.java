@@ -20,4 +20,22 @@ public class ConfigProperties {
 	 */
 	private String workerId;
 
+	/**
+	 * http 客户端配置
+	 */
+	private HttpClient httpClient = new HttpClient();
+
+	@Data
+	public static class HttpClient {
+		/**
+		 * 最大连接数
+		 */
+		private Integer maxTotal = 50;
+
+		/**
+		 * 每个路由的默认最大连接数
+		 */
+		private Integer defaultMaxPerRoute = 20;
+	}
+
 }

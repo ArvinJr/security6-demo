@@ -8,12 +8,17 @@ spring:
 logging:
   level:
     org.springframework.security: DEBUG
+    org.apache.hc: debug
 
 core:
   login:
     token-expire-minutes: 15
     refresh-token-expire-days: 30
     permit-all-uris:
+      - "/**/*.html"
+      - "/**/*.css"
+      - "/**/*.js"
+      - "/favicon.ico"
       - "/public/login/gitee/config"
       - "/open-api/business-3"
 
