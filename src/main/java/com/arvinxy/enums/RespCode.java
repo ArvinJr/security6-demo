@@ -27,7 +27,10 @@ public enum RespCode {
 	FORBIDDEN(403, "无权限访问"),
 	NOT_FOUND(404, "请求的资源不存在"),
 	INTERNAL_SERVER_ERROR(500, "服务器内部错误"),
-	REPEAT_SUBMIT(600, "表单重复提交");
+	REPEAT_SUBMIT(600, "表单重复提交"),
+	TOO_MANY_REQUESTS(429, "请求过于频繁，请稍后再试"),
+	ACCOUNT_LOCKED(423, "账户已被锁定，请稍后再试"),
+	IP_LOCKED(423, "IP已被锁定，请稍后再试");
 
 	/**
 	 * 接口状态码

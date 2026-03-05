@@ -9,6 +9,7 @@ import com.arvinxy.security.handler.login.sms.SmsAuthenticationFilter;
 import com.arvinxy.security.handler.login.sms.SmsAuthenticationProvider;
 import com.arvinxy.security.handler.login.username.UsernameAuthenticationFilter;
 import com.arvinxy.security.handler.login.username.UsernameAuthenticationProvider;
+import com.arvinxy.security.handler.ratelimit.RateLimitFilter;
 import com.arvinxy.security.handler.resource.jwt.JwtAuthenticationFilter;
 import com.arvinxy.utils.JwtUtils;
 import lombok.RequiredArgsConstructor;
@@ -54,7 +55,8 @@ public class SecurityConfig {
 	                                            LoginFailHandler loginFailHandler,
 	                                            UsernameAuthenticationProvider usernameAuthenticationProvider,
 	                                            SmsAuthenticationProvider smsAuthenticationProvider,
-	                                            GiteeAuthenticationProvider giteeAuthenticationProvider) throws Exception {
+	                                            GiteeAuthenticationProvider giteeAuthenticationProvider,
+	                                            RateLimitFilter rateLimitFilter) throws Exception {
 		commonHttpSetting(http);
 
 		final String usernameLoginPath = "/user/login/username";
@@ -63,6 +65,9 @@ public class SecurityConfig {
 		// 限制当前配置作用的uri
 		http.securityMatcher("/user/login/*")
 				.authorizeHttpRequests(request -> request.anyRequest().authenticated());
+
+		// 添加限流过滤器（必须在登录过滤器之前）
+		http.addFilterBefore(rateLimitFilter, LogoutFilter.class);
 
 		// 添加一个【用户名、密码】登录方式
 		final UsernameAuthenticationFilter usernameAuthenticationFilter = new UsernameAuthenticationFilter(

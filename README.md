@@ -3,9 +3,10 @@
 TODO:
 
 - [ ] 证书轮换
-- [ ] 二次封装 `AbstractAuthenticationProcessingFilter` 以简化 `SecurityConfig`
+- [x] 二次封装 `AbstractAuthenticationProcessingFilter` 以简化 `SecurityConfig`
     - 可以尝试将登陆用Filter注入spring ioc容器管理
-- [ ] 手工处理 `OncePerRequestFilter` 的response
+- [x] 手工处理 `OncePerRequestFilter` 的response
+- [ ] 登录接口防抖/节流
 
 ## 1. 生成密钥对
 
